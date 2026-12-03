@@ -1,0 +1,1080 @@
+/* =====================================================
+   1. RESET & DESIGN TOKENS
+   Colours and fonts are defined once in :root as CSS variables
+   and reused everywhere with var(--name).
+   ===================================================== */
+/* Reset: remove default browser spacing; border-box makes width include padding + border */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* dim labels: at least 5.1:1 contrast on every background (WCAG AA needs 4.5:1) */
+  --muted-2: #8190a8;
+  --bg: #080d18;
+  --panel: #0e1727;
+  --panel2: #101c2e;
+  --text: #edf4ff;
+  --muted: #9aa9bf;
+  --green: #55e6b1;
+  --blue: #73a7ff;
+  --line: rgba(154, 169, 191, 0.16);
+  --mono: "DM Mono", monospace;
+  --sans: "Inter", sans-serif;
+}
+
+/* =====================================================
+   2. BASE STYLES
+   scroll-padding-top stops the sticky header covering the
+   heading when a #link scrolls to a section.
+   ===================================================== */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Clip anything inside <main> that sticks out sideways (the orbit rings) so it cannot make the
+   page wider than the screen. Unlike overflow:hidden, clip keeps position:sticky working. */
+main {
+  overflow-x: clip;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.container {
+  width: min(1120px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+/* =====================================================
+   3. DECORATIVE BACKGROUND GLOWS (purely visual)
+   The glows sit in a layer that clips them (overflow:hidden), so they can bleed off the
+   screen edge without making the page wider. pointer-events:none lets clicks pass through.
+   ===================================================== */
+.ambient-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient {
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.ambient-one {
+  background: #1b78a8;
+  top: 130px;
+  right: -180px;
+}
+
+.ambient-two {
+  background: #1ab985;
+  top: 800px;
+  left: -240px;
+}
+
+/* =====================================================
+   4. HEADER & NAVIGATION (sticky bar, desktop links)
+   ===================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(8, 13, 24, 0.82);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--line);
+}
+
+.nav {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.08em;
+}
+
+.brand span {
+  color: var(--green);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+
+.nav-links a {
+  transition: color 0.2s;
+}
+
+.nav-links a:hover,
+.social-links a:hover,
+.contact-bottom a:hover {
+  color: var(--green);
+}
+
+/* The "Let's talk" button. Its selector is as specific as ".nav-links a:hover" and comes later,
+   so it wins without !important - and it still gets its own hover style just below. */
+.nav-links a.nav-contact {
+  transition: border-color 0.2s;
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 10px 15px;
+  border-radius: 6px;
+}
+
+.nav-links a.nav-contact:hover {
+  border-color: var(--green);
+}
+
+.nav-contact span {
+  color: var(--green);
+  margin-left: 8px;
+}
+
+/* Hamburger button: hidden on desktop, shown in the mobile media query below */
+.menu-toggle {
+  display: none;
+  background: none;
+  border: 0;
+}
+
+/* =====================================================
+   5. HERO SECTION (CSS Grid: text column + terminal column)
+   ===================================================== */
+.hero {
+  min-height: 690px;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 50px;
+  position: relative;
+  padding-top: 60px;
+  padding-bottom: 110px;
+}
+
+.availability {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid rgba(85, 230, 177, 0.25);
+  background: rgba(85, 230, 177, 0.06);
+  color: #a7f5d7;
+  padding: 8px 12px;
+  border-radius: 30px;
+  font: 0.65rem var(--mono);
+  letter-spacing: 0.05em;
+  margin-bottom: 32px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--green);
+}
+
+/* Hero typography */
+.eyebrow {
+  font: 0.7rem var(--mono);
+  letter-spacing: 0.16em;
+  color: var(--green);
+  margin-bottom: 16px;
+}
+
+.hero h1 {
+  font-size: clamp(4.2rem, 8vw, 7rem);
+  line-height: 0.94;
+  letter-spacing: -0.085em;
+  font-weight: 800;
+}
+
+.hero h1 span {
+  color: var(--green);
+}
+
+.hero-role {
+  font-size: 1.35rem;
+  font-weight: 500;
+  margin-top: 25px;
+  letter-spacing: -0.04em;
+}
+
+.hero-role span {
+  color: var(--blue);
+}
+
+/* Hero description, buttons & social links */
+.hero-description {
+  max-width: 490px;
+  color: var(--muted);
+  font-size: 1rem;
+  margin-top: 17px;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 13px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  padding: 13px 17px;
+  border-radius: 5px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+
+.button:hover {
+  transform: translateY(-3px);
+}
+
+.button-primary {
+  background: var(--green);
+  color: #07120f;
+}
+
+.button-primary:hover {
+  background: #83f4ca;
+}
+
+.button-secondary {
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.button-secondary:hover {
+  border-color: var(--green);
+}
+
+.social-links {
+  display: flex;
+  gap: 22px;
+  margin-top: 45px;
+  font: 0.7rem var(--mono);
+  color: var(--muted);
+}
+
+.social-links > span {
+  color: var(--muted-2);
+}
+
+/* Hero visual: fake terminal window + decorative orbit rings */
+.hero-visual {
+  position: relative;
+  padding: 25px 0;
+}
+
+.visual-topline,
+.hero-visual-foot {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted-2);
+  font: 0.61rem var(--mono);
+  letter-spacing: 0.1em;
+}
+
+.terminal {
+  position: relative;
+  z-index: 2;
+  margin: 18px 0;
+  border: 1px solid rgba(115, 167, 255, 0.24);
+  border-radius: 9px;
+  background: rgba(13, 23, 39, 0.94);
+  box-shadow:
+    0 25px 90px rgba(0, 0, 0, 0.35),
+    0 0 50px rgba(40, 122, 150, 0.08);
+  overflow: hidden;
+}
+
+.terminal-bar {
+  height: 42px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 15px;
+  color: #8292aa;
+  font: 0.65rem var(--mono);
+}
+
+.terminal-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.terminal-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #526176;
+}
+
+.terminal-dots i:first-child {
+  background: #e47d78;
+}
+
+.terminal-dots i:nth-child(2) {
+  background: #e6bd68;
+}
+
+.terminal-dots i:nth-child(3) {
+  background: #6bd5a0;
+}
+
+.terminal-content {
+  padding: 28px 30px 34px;
+  font: 0.77rem var(--mono);
+  color: #d2dced;
+}
+
+.terminal-content p {
+  margin-bottom: 14px;
+}
+
+.prompt {
+  color: var(--green);
+  margin-right: 9px;
+}
+
+.terminal-content .terminal-name {
+  font: 700 1.55rem var(--sans);
+  margin: 0 0 3px 20px;
+}
+
+.terminal-muted {
+  color: #7d8ba1;
+  margin-left: 20px;
+}
+
+.terminal-content ul {
+  list-style: none;
+  margin: 3px 0 26px 20px;
+}
+
+.terminal-content li {
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(154, 169, 191, 0.09);
+}
+
+.terminal-content li span {
+  color: var(--green);
+  margin-right: 14px;
+}
+
+.terminal-ready {
+  color: #a6b6cc;
+}
+
+.cursor {
+  color: var(--green);
+  animation: blink 1s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+
+}
+
+.orbit {
+  position: absolute;
+  border: 1px solid rgba(85, 230, 177, 0.12);
+  border-radius: 50%;
+  z-index: 0;
+}
+
+.orbit-one {
+  width: 410px;
+  height: 410px;
+  right: -45px;
+  top: 5px;
+}
+
+.orbit-two {
+  width: 500px;
+  height: 500px;
+  right: -90px;
+  top: -40px;
+  border-color: rgba(115, 167, 255, 0.08);
+}
+
+.scroll-cue {
+  position: absolute;
+  bottom: 35px;
+  left: 0;
+  color: #77869c;
+  font: 0.62rem var(--mono);
+  letter-spacing: 0.12em;
+}
+
+.scroll-cue span {
+  color: var(--green);
+  margin-left: 12px;
+}
+
+/* =====================================================
+   6. SHARED SECTION LAYOUT
+   ===================================================== */
+.section {
+  padding-top: 115px;
+  padding-bottom: 115px;
+  position: relative;
+}
+
+.section-heading {
+  margin-bottom: 48px;
+}
+
+.section-heading h2,
+.contact-inner h2 {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -0.07em;
+}
+
+.section-heading h2 span,
+.contact-inner h2 span {
+  color: var(--green);
+}
+
+/* =====================================================
+   7. ABOUT
+   ===================================================== */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+}
+
+.about-lead {
+  font-size: 1.35rem;
+  line-height: 1.55;
+  color: #dbe6f6;
+  letter-spacing: -0.03em;
+}
+
+.about-details > p {
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.quick-facts {
+  display: flex;
+  gap: 45px;
+  margin-top: 35px;
+  padding-top: 25px;
+  border-top: 1px solid var(--line);
+}
+
+.quick-facts div {
+  display: flex;
+  flex-direction: column;
+}
+
+.quick-facts strong {
+  font-size: 1.7rem;
+  color: var(--green);
+  letter-spacing: -0.06em;
+}
+
+.quick-facts span {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* =====================================================
+   8. SKILLS (3-column Grid of cards)
+   ===================================================== */
+.section-alt {
+  background: #0b1321;
+  border-top: 1px solid rgba(154, 169, 191, 0.06);
+  border-bottom: 1px solid rgba(154, 169, 191, 0.06);
+}
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.skill-card {
+  background: linear-gradient(145deg, rgba(17, 29, 47, 0.9), rgba(12, 21, 35, 0.8));
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 25px;
+  min-height: 230px;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+
+.skill-card:hover {
+  border-color: rgba(85, 230, 177, 0.45);
+  transform: translateY(-4px);
+}
+
+.skill-icon {
+  font-size: 1.45rem;
+  color: var(--green);
+  margin-bottom: 22px;
+}
+
+.skill-card h3 {
+  font-size: 1rem;
+  margin-bottom: 9px;
+}
+
+.skill-card p,
+.project-content > p,
+.education-card p {
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 18px;
+}
+
+.tags span {
+  font: 0.61rem var(--mono);
+  color: #a9bad1;
+  background: rgba(115, 167, 255, 0.08);
+  border: 1px solid rgba(115, 167, 255, 0.13);
+  padding: 5px 8px;
+  border-radius: 3px;
+}
+
+/* =====================================================
+   9. PROJECTS
+   ===================================================== */
+.projects-list {
+  border-top: 1px solid var(--line);
+}
+
+.project-card {
+  display: grid;
+  grid-template-columns: 55px 1fr 35px;
+  gap: 20px;
+  padding: 32px 5px;
+  border-bottom: 1px solid var(--line);
+  transition: padding 0.2s;
+}
+
+.project-card:hover {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+.project-number {
+  font: 0.75rem var(--mono);
+  color: var(--green);
+  padding-top: 5px;
+}
+
+.project-meta {
+  font: 0.62rem var(--mono);
+  letter-spacing: 0.1em;
+  color: var(--green);
+}
+
+.project-meta span {
+  color: #77869c;
+  margin-left: 14px;
+}
+
+.project-content h3 {
+  font-size: 1.35rem;
+  letter-spacing: -0.04em;
+  margin: 9px 0;
+}
+
+.project-content > p {
+  max-width: 800px;
+  line-height: 1.8;
+}
+
+/* Currently unused: the ↗ arrows were removed from the HTML until real project links exist.
+   Kept (with the empty 3rd grid column above) so they can be restored by re-adding the markup. */
+.project-arrow {
+  color: var(--green);
+  font-size: 1.2rem;
+  text-align: right;
+}
+
+/* Currently unused: the small note under the projects list was removed from the HTML for now. */
+.section-note {
+  font-size: 0.72rem;
+  color: var(--muted-2);
+  margin-top: 20px;
+}
+
+/* =====================================================
+   10. CERTIFICATIONS
+   ===================================================== */
+.cert-list {
+  border-top: 1px solid var(--line);
+}
+
+.cert-item {
+  display: grid;
+  grid-template-columns: 55px 1fr 30px;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cert-index {
+  font: 0.7rem var(--mono);
+  color: var(--green);
+}
+
+.cert-item h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.cert-item p {
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin-top: 3px;
+}
+
+/* Currently unused: the ↗ marks were removed from the HTML until certificate links exist.
+   Kept so they can be restored by re-adding the markup. */
+.cert-mark {
+  color: #7b8ca5;
+  text-align: right;
+}
+
+/* =====================================================
+   11. EDUCATION
+   ===================================================== */
+.education-card {
+  display: grid;
+  grid-template-columns: 150px 1fr auto;
+  gap: 25px;
+  padding: 30px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(14, 23, 39, 0.65);
+}
+
+.education-year {
+  font: 0.75rem var(--mono);
+  color: var(--green);
+  padding-top: 5px;
+}
+
+.education-card h3 {
+  font-size: 1.2rem;
+}
+
+.education-card .degree {
+  color: #dce7f7;
+  margin: 4px 0 12px;
+}
+
+.education-status {
+  font: 0.6rem var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--green);
+  border: 1px solid rgba(85, 230, 177, 0.25);
+  padding: 6px 9px;
+  height: max-content;
+  border-radius: 3px;
+}
+
+/* =====================================================
+   12. CONTACT
+   ===================================================== */
+.contact-section {
+  background: linear-gradient(130deg, #0d1b2b, #0a1422 60%, #0d2028);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.contact-inner {
+  padding-top: 100px;
+  padding-bottom: 90px;
+}
+
+.contact-inner h2 {
+  font-size: clamp(3rem, 6vw, 5rem);
+}
+
+.contact-copy {
+  color: var(--muted);
+  max-width: 470px;
+  margin-top: 22px;
+}
+
+.email-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+  font-weight: 600;
+  margin-top: 32px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(85, 230, 177, 0.45);
+}
+
+.email-link span {
+  color: var(--green);
+}
+
+.contact-bottom {
+  display: flex;
+  gap: 25px;
+  margin-top: 65px;
+  color: #9aa9bf;
+  font: 0.72rem var(--mono);
+}
+
+/* =====================================================
+   13. FOOTER
+   ===================================================== */
+.footer {
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.footer p,
+.footer > a:last-child {
+  font: 0.65rem var(--mono);
+  color: var(--muted-2);
+}
+
+.footer > a:last-child:hover {
+  color: var(--green);
+}
+
+/* =====================================================
+   14. RESPONSIVE: TABLET (<= 850px)
+   Desktop-first: these rules OVERRIDE the desktop styles above on smaller screens.
+   ===================================================== */
+@media (max-width: 850px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-top: 75px;
+  }
+
+  .hero-visual {
+    max-width: 560px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .scroll-cue {
+    display: none;
+  }
+
+  .about-grid {
+    gap: 35px;
+  }
+
+  .skills-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .orbit-one {
+    right: 0;
+  }
+
+  .orbit-two {
+    right: -35px;
+  }
+
+}
+
+/* =====================================================
+   15. RESPONSIVE: PHONE (<= 620px), including the mobile menu
+   ===================================================== */
+@media (max-width: 620px) {
+  .container {
+    width: min(100% - 36px, 1120px);
+  }
+
+  .nav {
+    height: 68px;
+  }
+
+  .menu-toggle {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px;
+  }
+
+  .menu-toggle span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: var(--text);
+    border-radius: 2px;
+  }
+
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 68px;
+    left: 0;
+    right: 0;
+    background: #0b1321;
+    padding: 20px 24px 25px;
+    border-bottom: 1px solid var(--line);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+
+  .nav-links.open {
+    display: flex;
+  }
+
+  /* Tap targets: at least ~44px tall. The small text links get an invisible, bigger hit area
+    (::after) so nothing moves on screen; the menu rows and hamburger are simply larger. */
+  .menu-toggle {
+    padding: 14px 11px;
+    margin-right: -3px;
+  }
+
+  .nav-links {
+    gap: 6px;
+  }
+
+  .nav-links a:not(.nav-contact) {
+    padding: 11px 0;
+  }
+
+  .social-links a,
+  .contact-bottom a,
+  .footer > a:last-child {
+    position: relative;
+  }
+
+  .social-links a::after,
+  .contact-bottom a::after,
+  .footer > a:last-child::after {
+    content: "";
+    position: absolute;
+    inset: -16px -4px;
+  }
+
+  .nav-contact {
+    text-align: center;
+  }
+
+  .hero {
+    padding-top: 55px;
+    padding-bottom: 70px;
+    min-height: auto;
+  }
+
+  .availability {
+    font-size: 0.55rem;
+    margin-bottom: 25px;
+  }
+
+  .hero h1 {
+    font-size: clamp(3.5rem, 20vw, 4.5rem);
+  }
+
+  .hero-role {
+    font-size: 1.12rem;
+  }
+
+  .hero-description {
+    font-size: 0.9rem;
+  }
+
+  .social-links {
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 0.62rem;
+  }
+
+  .terminal-content {
+    padding: 23px 19px 26px;
+  }
+
+  .orbit-one {
+    width: 300px;
+    height: 300px;
+    right: 0;
+  }
+
+  .orbit-two {
+    width: 360px;
+    height: 360px;
+    right: -30px;
+  }
+
+  .section {
+    padding-top: 80px;
+    padding-bottom: 80px;
+  }
+
+  .section-heading {
+    margin-bottom: 32px;
+  }
+
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .about-lead {
+    font-size: 1.15rem;
+  }
+
+  .quick-facts {
+    gap: 25px;
+  }
+
+  .skills-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .skill-card {
+    min-height: 0;
+  }
+
+  .project-card {
+    grid-template-columns: 30px 1fr 20px;
+    gap: 10px;
+    padding: 25px 0;
+  }
+
+  .project-content h3 {
+    font-size: 1.15rem;
+  }
+
+  .project-content > p {
+    font-size: 0.78rem;
+  }
+
+  .project-meta {
+    font-size: 0.55rem;
+  }
+
+  .project-meta span {
+    display: block;
+    margin: 5px 0 0;
+  }
+
+  .cert-item {
+    grid-template-columns: 28px 1fr 18px;
+    gap: 10px;
+  }
+
+  .cert-item h3 {
+    font-size: 0.84rem;
+  }
+
+  .education-card {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 22px;
+  }
+
+  .education-status {
+    grid-row: 1;
+    justify-self: start;
+  }
+
+  .contact-inner {
+    padding-top: 75px;
+    padding-bottom: 65px;
+  }
+
+  .contact-bottom {
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 45px;
+  }
+
+  .footer {
+    padding-top: 22px;
+    padding-bottom: 22px;
+    flex-wrap: wrap;
+  }
+
+  .footer p {
+    order: 3;
+    width: 100%;
+  }
+
+}
+
+/* =====================================================
+   16. ACCESSIBILITY: REDUCED MOTION
+   Visitors who ask their operating system to reduce motion get no smooth scrolling,
+   no blinking cursor and no hover transitions.
+   ===================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .cursor {
+    animation: none;
+  }
+
+  .button,
+  .skill-card,
+  .project-card,
+  .nav-links a {
+    transition: none;
+  }
+
+}
